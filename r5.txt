@@ -1,0 +1,55 @@
+[ACIPC core1][STAT] INIT full_speed=1 payload_words=1791 payload_bytes=7164 report_ticks=200 ticks_per_sec=200 rx_prio=4 tx_prio=4
+InitTask Done
+Unhandle ISR:0x14
+Unhandle ISR:0x11
+PP4-->6:1
+[ACIPC core1][STAT] TX total=2972 pkts/21291408 bytes, win=200 ticks pkts=2972 bytes=21291408 full=188 fail=0 pps=2972 kbps=170331 KBps=20792
+[ACIPC core1][STAT] RX total=11776 pkts/84363264 bytes, win=200 ticks pkts=11776 bytes=84363264 pps=11776 kbps=674906 KBps=82386 bad=0 log_drop=0
+[ACIPC core1][STAT] TX total=5760 pkts/41264640 bytes, win=200 ticks pkts=2788 bytes=19973232 full=185 fail=0 pps=2788 kbps=159785 KBps=19505
+[ACIPC core1][STAT] RX total=23784 pkts/170388576 bytes, win=200 ticks pkts=12008 bytes=86025312 pps=12008 kbps=688202 KBps=84009 bad=0 log_drop=0
+[ACIPC core1][STAT] TX total=8504 pkts/60922656 bytes, win=200 ticks pkts=2744 bytes=19658016 full=185 fail=0 pps=2744 kbps=157264 KBps=19197
+[ACIPC core1][STAT] RX total=36948 pkts/264695472 bytes, win=200 ticks pkts=13164 bytes=94306896 pps=13164 kbps=754455 KBps=92096 bad=0 log_drop=0
+[ACIPC core1][STAT] TX total=11248 pkts/80580672 bytes, win=200 ticks pkts=2744 bytes=19658016 full=186 fail=0 pps=2744 kbps=157264 KBps=19197
+[ACIPC core1][STAT] RX total=48483 pkts/347332212 bytes, win=200 ticks pkts=11535 bytes=82636740 pps=11535 kbps=661093 KBps=80699 bad=0 log_drop=0
+[ACIPC core1][STAT] TX total=14064 pkts/100754496 bytes, win=200 ticks pkts=2816 bytes=20173824 full=185 fail=0 pps=2816 kbps=161390 KBps=19701
+[ACIPC core1][STAT] RX total=60847 pkts/435907908 bytes, win=200 ticks pkts=12364 bytes=88575696 pps=12364 kbps=708605 KBps=86499 bad=0 log_drop=0
+[ACIPC core1][STAT] TX total=16823 pkts/120519972 bytes, win=200 ticks pkts=2759 bytes=19765476 full=185 fail=0 pps=2759 kbps=158123 KBps=19302
+[ACIPC core1][STAT] RX total=73697 pkts/527965308 bytes, win=200 ticks pkts=12850 bytes=92057400 pps=12850 kbps=736459 KBps=89899 bad=0 log_drop=0
+[ACIPC core1][STAT] TX total=19582 pkts/140285448 bytes, win=200 ticks pkts=2759 bytes=19765476 full=185 fail=0 pps=2759 kbps=158123 KBps=19302
+[ACIPC core1][STAT] RX total=84775 pkts/607328100 bytes, win=200 ticks pkts=11078 bytes=79362792 pps=11078 kbps=634902 KBps=77502 bad=0 log_drop=0
+[ACIPC core1][STAT] TX total=22355 pkts/160151220 bytes, win=200 ticks pkts=2773 bytes=19865772 full=185 fail=0 pps=2773 kbps=158926 KBps=19400
+[ACIPC core1][STAT] RX total=95052 pkts/680952528 bytes, win=200 ticks pkts=10277 bytes=73624428 pps=10277 kbps=588995 KBps=71898 bad=0 log_drop=0
+[ACIPC core1][STAT] TX total=25113 pkts/179909532 bytes, win=200 ticks pkts=2758 bytes=19758312 full=185 fail=0 pps=2758 kbps=158066 KBps=19295
+[ACIPC core1][STAT] RX total=107473 pkts/769936572 bytes, win=200 ticks pkts=12421 bytes=88984044 pps=12421 kbps=711872 KBps=86898 bad=0 log_drop=0
+[ACIPC core1][STAT] TX total=27886 pkts/199775304 bytes, win=200 ticks pkts=2773 bytes=19865772 full=186 fail=0 pps=2773 kbps=158926 KBps=19400
+[ACIPC core1][STAT] RX total=120064 pkts/860138496 bytes, win=200 ticks pkts=12591 bytes=90201924 pps=12591 kbps=721615 KBps=88087 bad=0 log_drop=0
+[ACIPC core1][STAT] TX total=30659 pkts/219641076 bytes, win=200 ticks pkts=2773 bytes=19865772 full=185 fail=0 pps=2773 kbps=158926 KBps=19400
+[ACIPC core1][STAT] RX total=132129 pkts/946572156 bytes, win=200 ticks pkts=12065 bytes=86433660 pps=12065 kbps=691469 KBps=84407 bad=0 log_drop=0
+[ACIPC core1][STAT] TX total=33404 pkts/239306256 bytes, win=200 ticks pkts=2745 bytes=19665180 full=185 fail=0 pps=2745 kbps=157321 KBps=19204
+[ACIPC core1][STAT] RX total=145137 pkts/1039761468 bytes, win=200 ticks pkts=13008 bytes=93189312 pps=13008 kbps=745514 KBps=91005 bad=0 log_drop=0
+[ACIPC core1][STAT] TX total=36205 pkts/259372620 bytes, win=200 ticks pkts=2801 bytes=20066364 full=185 fail=0 pps=2801 kbps=160530 KBps=19596
+[ACIPC core1][STAT] RX total=158716 pkts/1137041424 bytes, win=200 ticks pkts=13579 bytes=97279956 pps=13579 kbps=778239 KBps=94999 bad=0 log_drop=0
+[ACIPC core1][STAT] TX total=39035 pkts/279646740 bytes, win=200 ticks pkts=2830 bytes=20274120 full=185 fail=0 pps=2830 kbps=162192 KBps=19798
+[ACIPC core1][STAT] RX total=169865 pkts/1216912860 bytes, win=200 ticks pkts=11149 bytes=79871436 pps=11149 kbps=638971 KBps=77999 bad=0 log_drop=0
+[ACIPC core1][STAT] TX total=41837 pkts/299720268 bytes, win=200 ticks pkts=2802 bytes=20073528 full=185 fail=0 pps=2802 kbps=160588 KBps=19603
+[ACIPC core1][STAT] RX total=181543 pkts/1300574052 bytes, win=200 ticks pkts=11678 bytes=83661192 pps=11678 kbps=669289 KBps=81700 bad=0 log_drop=0
+[ACIPC core1][STAT] TX total=44567 pkts/319277988 bytes, win=200 ticks pkts=2730 bytes=19557720 full=185 fail=0 pps=2730 kbps=156461 KBps=19099
+[ACIPC core1][STAT] RX total=194007 pkts/1389866148 bytes, win=200 ticks pkts=12464 bytes=89292096 pps=12464 kbps=714336 KBps=87199 bad=0 log_drop=0
+[ACIPC core1][STAT] TX total=47326 pkts/339043464 bytes, win=200 ticks pkts=2759 bytes=19765476 full=186 fail=0 pps=2759 kbps=158123 KBps=19302
+[ACIPC core1][STAT] RX total=205568 pkts/1472689152 bytes, win=200 ticks pkts=11561 bytes=82823004 pps=11561 kbps=662584 KBps=80881 bad=0 log_drop=0
+[ACIPC core1][STAT] TX total=50083 pkts/358794612 bytes, win=200 ticks pkts=2757 bytes=19751148 full=185 fail=0 pps=2757 kbps=158009 KBps=19288
+[ACIPC core1][STAT] RX total=216477 pkts/1550841228 bytes, win=200 ticks pkts=10909 bytes=78152076 pps=10909 kbps=625216 KBps=76320 bad=0 log_drop=0
+[ACIPC core1][STAT] TX total=52886 pkts/378875304 bytes, win=200 ticks pkts=2803 bytes=20080692 full=185 fail=0 pps=2803 kbps=160645 KBps=19610
+[ACIPC core1][STAT] RX total=228352 pkts/1635913728 bytes, win=200 ticks pkts=11875 bytes=85072500 pps=11875 kbps=680580 KBps=83078 bad=0 log_drop=0
+[ACIPC core1][STAT] TX total=55702 pkts/399049128 bytes, win=200 ticks pkts=2816 bytes=20173824 full=185 fail=0 pps=2816 kbps=161390 KBps=19701
+[ACIPC core1][STAT] RX total=239804 pkts/1717955856 bytes, win=200 ticks pkts=11452 bytes=82042128 pps=11452 kbps=656337 KBps=80119 bad=0 log_drop=0
+[ACIPC core1][STAT] TX total=58624 pkts/419982336 bytes, win=200 ticks pkts=2922 bytes=20933208 full=184 fail=0 pps=2922 kbps=167465 KBps=20442
+[ACIPC core1][STAT] RX total=247040 pkts/1769794560 bytes, win=200 ticks pkts=7236 bytes=51838704 pps=7236 kbps=414709 KBps=50623 bad=0 log_drop=0
+[ACIPC core1][STAT] TX total=61605 pkts/441338220 bytes, win=200 ticks pkts=2981 bytes=21355884 full=185 fail=0 pps=2981 kbps=170847 KBps=20855
+[ACIPC core1][STAT] RX total=254741 pkts/1824964524 bytes, win=200 ticks pkts=7701 bytes=55169964 pps=7701 kbps=441359 KBps=53876 bad=0 log_drop=0
+[ACIPC core1][STAT] TX total=64535 pkts/462328740 bytes, win=200 ticks pkts=2930 bytes=20990520 full=184 fail=0 pps=2930 kbps=167924 KBps=20498
+[ACIPC core1][STAT] RX total=262817 pkts/1882820988 bytes, win=200 ticks pkts=8076 bytes=57856464 pps=8076 kbps=462851 KBps=56500 bad=0 log_drop=0
+[ACIPC core1][STAT] TX total=67494 pkts/483527016 bytes, win=200 ticks pkts=2959 bytes=21198276 full=185 fail=0 pps=2959 kbps=169586 KBps=20701
+[ACIPC core1][STAT] RX total=270407 pkts/1937195748 bytes, win=200 ticks pkts=7590 bytes=54374760 pps=7590 kbps=434998 KBps=53100 bad=0 log_drop=0
+[ACIPC core1][STAT] TX total=70439 pkts/504624996 bytes, win=200 ticks pkts=2945 bytes=21097980 full=184 fail=0 pps=2945 kbps=168783 KBps=20603
+[ACIPC core1][STAT] RX total=278383 pkts/1994335812 bytes, win=200 ticks pkts=7976 bytes=57140064 pps=7976 kbps=457120 KBps=55800 bad=0 log_drop=0

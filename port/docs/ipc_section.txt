@@ -1,0 +1,1204 @@
+
+===== PAGE 429 =====
+PRELIMINARY VERSION
+SUBJECT TO CHANGE
+Inter-Processor Communication
+IPC
+                         
+Copyright © 2012 Marvell CONFIDENTIAL Doc. No. MV-S108491-00 Rev. -
+February 2012 Document Classification: Proprietary Information Page 429
+Not Approved by Document Control. For Review Only.
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+29 Inter-Processor Communication
+ Section 29.1, IPC
+ Section 29.2, Resource IPC
+There are two types of Inter-Processor Communication (IPC) modules in the MP1802 
+Communications Processor:
+ IPC, described in Section 29.1, IPC
+ Resource IPC (RIPC), described in Section 29.2, Resource IPC
+29.1 IPC
+29.1.1 Overview
+This section describes the Inter-Processor Communication (IPC) unit between the PJ1 Core and the 
+Modem ARM* (Seagull) Core
+IPC enables:
+ One processor to generate four different interrupts to the other processor
+ Poll word to enable event signaling from one side to the other without the need to generate an 
+interrupt
+ Receiving ACK interrupt can indicate that opposite side is active
+In addition, IPC can be used to wake up one processor by the other. Four interrupt requests coming 
+from the opposite IPC side ORed together are connected as an interrupt to the ICU.
+                         
+Figure 174:IPC Connectivity
+                         
+Seagull IPC 
+Registers
+Mohawk PJ1 IPC 
+Registers
+32
+16
+Interrupt 
+ControllerIPC Interrupt 2
+IPC Interrupt 0
+IPC Interrupt 1
+mvt => 
+apss. lvt
+Mohawk PJ1 
+Wakeup
+32
+16
+AC - IPC [2]
+AC - IPC [0]
+AC - IPC [3]
+AC - IPC [1]
+mvt => 
+comm lvt
+Seagull 
+Wakeup
+APB mvt APB mvt
+IPC Wakeup
+Sticky 
+Bits
+Sticky 
+Bits
+Status Reg
+Status Reg
+IPC Wakeup
+Interrupt 
+Controller
+
+===== PAGE 430 =====
+PRELIMINARY VERSION
+SUBJECT TO CHANGE
+MP1802 Communications Processor
+Datasheet  
+                         
+                         
+Doc. No. MV-S108491-00 Rev. -  CONFIDENTIAL  Copyright © 2012 Marvell
+Page 430 Document Classification: Proprietary Information February 2012
+Not Approved by Document Control. For Review Only.
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+29.1.2 Operation
+29.1.2.1 Interrupt Mode
+Both cores use interrupt generation to either initiate a process in the other processor or to signal the 
+other core when that process has finished. The MP1802 Communications Processor expects 
+interrupt set and interrupt clear to follow a handshake scheme as described in Table 92 where 
+“cpua” refers to PJ1 Core and “cpub” refers to Modem ARM* (Seagull) Core. 
+                         
+29.1.2.2 Polling Mode
+When interrupts are unwanted, IPC can be programmed to work in Polling mode and use the 
+IPC_ISRR register. Again, the handshake procedure should be followed, but interrupts are not 
+generated. Instead, each processor periodically reads the Polling Word Register. Reading a certain 
+predefined value in the IPC_ISRR register would trigger execution of the corresponding procedure 
+as described in Table 93.
+                         
+29.1.3 Implementation
+The IPC hardware modules that are used for the Processor A and Processor B have the same 
+implementation. The difference between them is their connectivity. 
+Table 92: PJ1 Core to Modem ARM* (Seagull) Core Interrupt Mode Transactions
+Step Processor A Action Processor B Action
+1 Sets cpua2cpub_read_int. Waiting for interrupt
+2 Waiting for cpub2cpua_ack interrupt Performs cpua2cpub_read_int procedure
+Sets cpub2cpua_ack when finished
+3 Performs cpub2cpua_ack_int procedure Clears cpub_read_int
+4 Clears cpub2cpua_ack_int Waiting for interrupt
+Table 93: PJ1 Core to Modem ARM* (Seagull) Core Polling Mode Transactions
+St
+ep
+Processor A Action Processor B Action
+1 Sets cpua2cpub polling word register to 
+0x0001
+Periodically reading polling word
+2 Periodically reading polling word
+Waiting for polling word register to equal 
+0x0001.
+Performs appropriate procedure
+Sets cpub2cpua polling word register to 
+0x0001
+
+===== PAGE 431 =====
+PRELIMINARY VERSION
+SUBJECT TO CHANGE
+Inter-Processor Communication
+IPC
+                         
+Copyright © 2012 Marvell CONFIDENTIAL Doc. No. MV-S108491-00 Rev. -
+February 2012 Document Classification: Proprietary Information Page 431
+Not Approved by Document Control. For Review Only.
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+Figure 175 shows the IPC implementation.
+29.1.3.1 Five IPC Registers 
+ Interrupt request to the opposite processor (Interrupt Set Register Write)–16-bit wide, write-only 
+register.
+This register is automatically cleared at the next Write bus clock cycle.
+ Polling word for the opposite subsystem (Write Data Register)–32-bit wide, write-only register.
+Before reading an interrupt, source core must perform a “dummy” Write operation that latches 
+the data in the register. Without performing the “Write before Read” operation, data is not 
+updated and the correct interrupt sources do not appear.
+ Received interrupts sources (IPC_ISRR)–16-bit wide, read-only register.
+ Received polling word (Read Data Register)–32-bit wide, read-only register.
+Before reading an interrupt, the source core must perform a “dummy” Write operation that 
+latches the data in the register. Without performing the “Write before Read” operation, data is 
+not updated and the correct interrupt sources do not appear.
+ Received interrupts clear (Interrupt Clear Register)–16-bit wide, write-only register.
+This register is automatically cleared at the next clock after a Write bus clock cycle.
+Figure 175:IPC Implementation
+                         
+IPCIPC
+ISR
+ISR
+Sticky bitSticky bitSticky bitSticky Bit
+Sticky bitSticky bitSticky bitSticky Bit
+Write Data Register Read Registers
+Write Data Register
+Read Registers
+Interrupt 
+Clear 
+Register
+set
+clr
+set
+Interrupt Clear 
+Register
+clr
+Write RegistersSeagull
+IC Unit IC Unit
+APB Interface APB Interface
+Mohawk PJ1
+16
+/
+32
+/
+16
+/
+16
+/
+32
+/
+
+===== PAGE 432 =====
+PRELIMINARY VERSION
+SUBJECT TO CHANGE
+MP1802 Communications Processor
+Datasheet  
+                         
+                         
+Doc. No. MV-S108491-00 Rev. -  CONFIDENTIAL  Copyright © 2012 Marvell
+Page 432 Document Classification: Proprietary Information February 2012
+Not Approved by Document Control. For Review Only.
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+29.1.3.2 Two typica l Uses Supported
+ Target IPC is active–Interrupt request implemented as pulses is caught by the Sticky bit. The 
+output of the Sticky bit (level type interrupt) goes as an interrupt to the Interrupt Controller.
+ Target IPC is in stand by–Pulse of interrupt request is caught by the Sticky bit. The output of the 
+Sticky bit goes to the PMU and awakes it. The Interrupt Controller receives the interrupt since it 
+is held in the Sticky bit.
+29.2 Resource IPC
+The Resource IPC (RIPC) helps in reducing the overhead of a software mechanism that 
+synchronizes shared resources when several peripherals are used by both the PJ4 and Secure 
+Processor cores. 
+This hardware mechanism enables the cores to signal each other about the availability of the shared 
+resources in the system in a simple way.
+The operating sequence is as follows:
+1. Initial core access must be a Read access. If the preferred peripheral is free, the response is 0. 
+If the preferred peripheral is busy, the response is 1. 
+2. The first Read access changes the status of the preferred peripheral to busy and remains that 
+way until the core writes a 1 to the register. If performing another read access, the result is 1.
+3. If a core reads the status register and receives a 1 (indicating busy), it can request to receive an 
+interrupt when the peripheral becomes free. by writing 1 to the relevant interrupt-request 
+register. 
+Figure 176 shows the sequence of operations for the RIPC.
+Interrupts are level and are based on the interrupt request value and resource condition. When 
+software requests an interrupt, an interrupt is issued whenever the resource becomes free and the 
+request is high. When a core receives the RIPC interrupt, it assumes that the resource has become 
+free.
+To clear the interrupt, software must write a 0 to the interrupt-request register. 
+The MP1802 Communications Processor has only one RIPC unit.
+Note
+RIPC interrupt is ORed with IPC interrupt:
+ RIPC interrupt 1 is ORed with IPC 1 interrupt.
+ RIPC interrupt 2 is ORed with IPC 2 interrupt.
+
+===== PAGE 433 =====
+PRELIMINARY VERSION
+SUBJECT TO CHANGE
+Inter-Processor Communication
+Resource IPC
+                         
+Copyright © 2012 Marvell CONFIDENTIAL Doc. No. MV-S108491-00 Rev. -
+February 2012 Document Classification: Proprietary Information Page 433
+Not Approved by Document Control. For Review Only.
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+                         
+Figure 176:RIPC Operating Sequence
+                         
+First read access to 
+Status Register
+Resource 
+becomes busy
+Another 
+Access
+Read 
+result = 
+0x0
+Read 
+result = 
+0x1
+Write of 0x1 
+frees resource
+ReadWrite
+Write of 0x0 does nothing
+
+===== PAGE 434 =====
+PRELIMINARY VERSION
+SUBJECT TO CHANGE
+MP1802 Communications Processor
+Datasheet  
+                         
+                         
+Doc. No. MV-S108491-00 Rev. -  CONFIDENTIAL  Copyright © 2012 Marvell
+Page 434 Document Classification: Proprietary Information February 2012
+Not Approved by Document Control. For Review Only.
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+
+===== PAGE 435 =====
+PRELIMINARY VERSION
+SUBJECT TO CHANGE
+                         
+Copyright © 2012 Marvell CONFIDENTIAL Doc. No. MV-108491-00 Rev. -
+February 24, 2012, PRELIMINARY Document Classification: Proprietary Information Page 435
+Not approved by Document Control.  For review only.
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+A Revision History
+                         
+Date Revision Description
+February 24, 2011 Rev. - Initial draft
+
+===== PAGE 436 =====
+PRELIMINARY VERSION
+SUBJECT TO CHANGE
+Product Number 
+Datasheet 
+                         
+                         
+Doc. No. MV-108491-00 Rev. -  CONFIDENTIAL  Copyright © 2012 Marvell
+Page 22 Document Classification: Proprietary Information February 24, 2012
+Not approved by Document Control.  For review only.
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+
+===== PAGE 437 =====
+PRELIMINARY VERSION
+SUBJECT TO CHANGE
+THIS PAGE INTENTIONALLY LEFT BLANK
+
+===== PAGE 438 =====
+PRELIMINARY VERSION
+SUBJECT TO CHANGE
+Marvell Semiconductor, Inc.
+700 First Avenue
+Sunnyvale, CA 94089, USA
+Tel: 1.408.222.2500
+Fax: 1.408.752.9028
+www.marvell.com
+For more information, visit our website at:
+www.marvell.com
+Worldwide Corporate Offices
+Marvell Semiconductor, Inc. 
+700 First Avenue 
+Sunnyvale, CA 94089, USA
+Tel: 1.408.222.2500
+Fax: 1.408.752.9028
+Marvell Semiconductor, Inc.
+5400 Bayfront Plaza
+Santa Clara, CA 95054, USA
+Tel: 1.408.222.2500
+Marvell Asia Pte, Ltd.
+151 Lorong Chuan, #02-05
+New Tech Park, Singapore 556741
+Tel: 65.6756.1600
+Fax: 65.6756.7600
+Marvell Japan K.K.
+Shinjuku Center Bldg. 44F
+1-25-1, Nishi-Shinjuku, Shinjuku-ku
+Tokyo 163-0644, Japan
+Tel: 81.(0).3.5324.0355
+Fax: 81.(0).3.5324.0354
+Marvell Semiconductor Israel, Ltd.
+6 Hamada Street
+Mordot HaCarmel Industrial Park
+Yokneam 20692, Israel
+Tel: 972.(0).4.909.1500
+Fax: 972.(0).4.909.1501
+Marvell Semiconductor Korea, Ltd.
+Rm. 603, Trade Center
+159-2 Samsung-Dong, Kangnam-Ku
+Seoul 135-731, Korea
+Tel: 82.(0).2.551-6070/6079
+Fax: 82.(0).2.551.6080
+Radlan Computer Communications, Ltd.
+Atidim Technological Park, Bldg. #4
+Tel Aviv 61131, Israel
+Tel: 972.(0).3.645.8555
+Fax: 972.(0).3.645.8544
+Worldwide Sales Offices
+Western US
+Marvell 
+700 First Avenue
+Sunnyvale, CA 94089, USA
+Tel: 1.408.222.2500
+Fax: 1.408.752.9028
+Sales Fax: 1.408.752.9029
+Marvell 
+5400 Bayfront Plaza
+Santa Clara, CA 95054, USA
+Tel: 1.408.222.2500
+Central US
+Marvell 
+9600 North MoPac Drive, Suite #215
+Austin, TX 78759, USA
+Tel: 1.512.343.0593
+Fax: 1.512.340.9970
+Eastern US/Canada
+Marvell 
+Parlee Office Park
+1 Meeting House Road, Suite 1
+Chelmsford, MA 01824 , USA
+Tel: 1.978.250.0588
+Fax: 1.978.250.0589 
+Europe
+Marvell 
+5 Marchmont Gate
+Boundary Way
+Hemel Hempstead
+Hertfordshire, HP2 7BF
+United Kingdom
+Tel: 44.(0).1442.211668
+Fax: 44.(0).1442.211543
+Israel
+Marvell
+6 Hamada Street
+Mordot HaCarmel Industrial Park
+Yokneam 20692, Israel
+Tel: 972.(0).4.909.1500
+Fax: 972.(0).4.909.1501
+China
+Marvell
+5J1, 1800 Zhongshan West Road
+Shanghai, PRC 200233 
+Tel: 86.21.6440.1350 
+Fax: 86.21.6440.0799 
+Marvell
+Rm. 1102/1103, Jintian Fudi Mansion
+#9 An Ning Zhuang West Rd.
+Qing He, Haidian District
+Beijing, PRC 100085 
+Tel: 86.10.8274.3831
+Fax: 86.10.8274.3830
+Japan
+Marvell
+Shinjuku Center Bldg. 44F
+1-25-1, Nishi-Shinjuku, Shinjuku-ku
+Tokyo 163-0644, Japan
+Tel: 81.(0).3.5324.0355
+Fax: 81.(0).3.5324.0354
+Taiwan
+Marvell
+2Fl., No.1, Alley 20, Lane 407, Sec. 2
+Ti-Ding Blvd., Nei Hu District 
+Taipei, Taiwan, 114, R.O.C 
+Tel: 886.(0).2.8177.7071 
+Fax: 886.(0).2.8752.5707 
+Korea
+Marvell
+Rm. 603, Trade Center
+159-2 Samsung-Dong, Kangnam-Ku
+Seoul 135-731, Korea
+Tel: 82.(0).2.551-6070/6079
+Fax: 82.(0).2.551.6080
+
+===== PAGE 439 =====
+PRELIMINARY VERSION 
+SUBJECT TO CHANGE
+USB 2.0 Device
+Overview
+                         
+Copyright © 2012 Marvell CONFIDENTIAL Doc. No. MV-S501301-00 Rev. -
+March  2012 Document Classification: Proprietary Information Page 389
+Not Approved by Document Control. For review only.
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+23 USB 2.0 Device
+23.1 Overview
+The USB 2.0 Device provide connections between the MP1202 Communications Processor and 
+external USB 2.0-compliant hosts. 
+ 23.1 Overview
+ 23.2 USB Introduction
+ 23.3 Signal Descriptions
+ 23.4 Block Diagrams
+ 23.5 Register Descriptions
+23.2 USB Introduction
+23.2.1 USB Basics:
+ USB is a polled bus.
+ The USB host configures all devices and initiates all USB transactions.
+ A USB device responds only to requests sent to it by the host.
+23.2.2 USB Device Functions
+ Transfers data between the local memory and the USB, as requested by the host.
+ All endpoint characteristics are configurable in software
+ Payload data moves ONLY ONCE over the system bus.
+ Internal intelligent DMA (not generic).
+ Latency buffer allows the core to meet the 480 Mb/s sustained data rate with minimum packet 
+buffering.
+ This basic transfer is accomplished through:
+• The device controller driver (DCD) software
+ The device controller hardware.
+23.3 Signal Descriptions
+This section describes the signal pins that are used by the USB Device. Table 92 lists all of the 
+MP1202 Communications Processor pins that connect between the USB host and the USB device.
+                          
+Table 92: MP1202 Communications Processor USB Device Signal Descriptions
+Signal Name Direction Description
+USB_P Bidirectional USB D+
+USB_N Bidirectional USB D-
+USBVBUS Input Host Mode - USB Power output (+5V@10mA) 
+Device Mode - 5V VBUS Input from the host
+OTG Mode - input/Output to supply +5V@10mA during session negotiation
+Note to reviewers:
+This chapter will be placed in the proper order in the datasheet for the next 
+revision.
+===== PAGE 440 =====
+PRELIMINARY VERSION 
+SUBJECT TO CHANGE
+MP1202 Communications Processor Datasheet 
+                         
+                         
+Doc. No. MV-S501301-00 Rev. -  CONFIDENTIAL  Copyright © 2012 Marvell
+Page 390 Document Classification: Proprietary Information March  2012
+Not Approved by Document Control. For review only.
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+23.4 Block Diagrams
+23.4.1 USB 2.0 Device Block Diagram
+Figure 123 shows the USB 2.0 device block diagram.
+                         
+USBID Input Indicates whether the connected plug is a mini-A or mini-B
+USB2_REXT Output Bandgap calibration resistor. Externally connect a 6.04k ±1% to ground
+Table 92: MP1202 Communications Processor USB Device Signal Descriptions (Continued)
+Signal Name Direction Description
+Figure 123:USB 2.0 Device Block Diagram
+                         
+
+===== PAGE 441 =====
+PRELIMINARY VERSION 
+SUBJECT TO CHANGE
+USB 2.0 Device
+Block Diagrams
+                         
+Copyright © 2012 Marvell CONFIDENTIAL Doc. No. MV-S501301-00 Rev. -
+March  2012 Document Classification: Proprietary Information Page 391
+Not Approved by Document Control. For review only.
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+23.4.2 USB 2.0 PHY Block Diagram
+                         
+When integrate this PHY to your SOC, you need to connect VBUS to your VBUS sensing circuits. 
+VBUS is 5.0V power supply. If you PAD is not 5.0V tolerate, you need to have voltage dividing 
+resisters on board to derive IO pad compatible voltage. Use a PAD without internal pull-up or 
+pull-down. Also, make sure your power consumption is within the limitation for VBUS.
+Figure 124:USB 2.0 PHY Block Diagram
+                         
+
+===== PAGE 442 =====
+PRELIMINARY VERSION 
+SUBJECT TO CHANGE
+MP1202 Communications Processor Datasheet 
+                         
+                         
+Doc. No. MV-S501301-00 Rev. -  CONFIDENTIAL  Copyright © 2012 Marvell
+Page 392 Document Classification: Proprietary Information March  2012
+Not Approved by Document Control. For review only.
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+                         
+23.5 Register Descriptions
+Refer to  Appendix A - Register Tables for details on the USB Device registers.
+Figure 125:External VBUS Connection
+                          
