@@ -1,0 +1,5 @@
+open sh2-wts01
+user common common
+binary
+put port2026-12-14_7.7z
+bye
